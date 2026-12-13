@@ -1,7 +1,7 @@
 import { AudioProvider } from '../audio/AudioProvider';
 import { AudioSettings } from '../audio/AudioSettings';
 import { useEffect, useState } from 'react';
-import { INVITATION_ID } from '../domain';
+import { expandInvitationId, INVITATION_ID } from '../domain';
 import { errorReason, isLocalDemo, repository, type GuestData } from '../services/repository';
 import { GuestNotice } from './GuestNotice';
 import { asset, greetingAsset, InvitationCard } from './InvitationCard';
@@ -108,11 +108,11 @@ function GuestExperience({ id, retry }: { id: string; retry: () => void }) {
 
 export function GuestPage() {
   const query = new URLSearchParams(location.search);
-  const rawId = query.get('id');
-  const id = rawId ?? (isLocalDemo() ? 'demo' : '');
+  const rawId = query.get('id') ?? query.get('i');
+  const id = rawId === null ? (isLocalDemo() ? 'demo' : '') : expandInvitationId(rawId);
   const valid = INVITATION_ID.test(id) || (id === 'demo' && isLocalDemo());
   const [attempt, setAttempt] = useState(0);
-  if (!id) return <GuestNotice title="Thiệp mời của Phương Thảo" message="Mở đường dẫn riêng mà Thảo đã gửi để xem thiệp." />;
+  if (rawId === null && !id) return <GuestNotice title="Thiệp mời của Phương Thảo" message="Mở đường dẫn riêng mà Thảo đã gửi để xem thiệp." />;
   if (!valid) return <GuestNotice title="Đường dẫn thiệp không hợp lệ" message="Kiểm tra lại đường dẫn hoặc xin Thảo gửi lại thiệp." />;
   return <AudioProvider key={`${id}:${attempt}`}><GuestExperience id={id} retry={() => setAttempt((value) => value + 1)} /></AudioProvider>;
 }

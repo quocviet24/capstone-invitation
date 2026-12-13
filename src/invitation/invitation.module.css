@@ -1184,3 +1184,38 @@
 @media (hover: hover) and (pointer: fine) and (min-width: 800px) and (prefers-reduced-motion: no-preference) {
   .page:not([data-preview]) .flowerDecor[data-moving] .fullFlower:first-child { animation: v6-flower-sway 13s ease-in-out infinite alternate; }
 }
+
+
+/* V0.7 — quicker hero, strictly sequenced timeline and readable Vietnamese. */
+.page:not([data-preview]) .heroType img,
+.page:not([data-preview]) .english div { animation-duration: .9s; animation-delay: calc(180ms + var(--i, 0) * 190ms); }
+.page:not([data-preview]) .polaroid { animation: v3-frame 1.1s .85s cubic-bezier(.2,.72,.25,1) backwards; }
+.page:not([data-preview]) .nameplate { animation: v3-name 1s 2.55s cubic-bezier(.2,.72,.25,1) backwards; }
+.page:not([data-preview]) .heroHeading[data-hero-reveal='true'] > p { animation: v6-lift .88s var(--hero-delay) ease-out backwards; }
+.page:not([data-preview]) .heroHeading[data-hero-reveal='true'] > h1 { animation: v6-title 1.04s calc(var(--hero-delay) + 550ms) cubic-bezier(.2,.72,.25,1) backwards; }
+.page:not([data-preview]) .heroDate[data-hero-reveal='true'] { animation: v6-lift 1.05s var(--hero-delay) cubic-bezier(.2,.72,.25,1) backwards; }
+/* The connector is revealed per row rather than drawing the entire line early. */
+.page:not([data-preview]) .timeline[data-sequence] ol::before { display: none; }
+.page:not([data-preview]) .timeline[data-sequence] li { position: relative; }
+.page:not([data-preview]) .timeline[data-sequence] li:not(:last-child)::before {
+  content: ''; position: absolute; width: 1px;
+  left: calc(var(--time-column) + var(--timeline-gap) / 2);
+  top: .775em; height: 100%; background: #87c4ec; transform-origin: top;
+}
+.page:not([data-preview]) .timeline[data-sequence] li[data-row-reveal='true'] { animation: v7-row 1.25s cubic-bezier(.22,.68,.28,1) backwards; animation-delay: 0ms; }
+.page:not([data-preview]) .timeline[data-sequence] li[data-row-reveal='true']::before { animation: v7-line 1.1s .1s ease-out backwards; }
+.page:not([data-preview]) .timeline[data-sequence] li[data-row-reveal='done'] { opacity: 1; animation: none; }
+@keyframes v7-row { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: none; } }
+@keyframes v7-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.page:not([data-preview]) .dress[data-reveal='true'] { animation-delay: calc(220ms + min(var(--i, 0), 4) * 320ms); }
+/* System fonts support Vietnamese diacritics without subset loading/fallback seams. */
+.thanksCard > .thanksEyebrow {
+  font-family: Arial, 'Segoe UI', sans-serif;
+  font-synthesis: none; font-weight: 600; font-size: 12px;
+  letter-spacing: .07em; line-height: 1.65; text-transform: none;
+}
+.endMarker { display: block; position: absolute; bottom: 8px; left: 50%; width: 1px; height: 12px; pointer-events: none; }
+@media (prefers-reduced-motion: reduce), print {
+  .page:not([data-preview]) .timeline[data-sequence] li { opacity: 1; animation: none !important; }
+  .page:not([data-preview]) .timeline[data-sequence] li::before { animation: none !important; }
+}

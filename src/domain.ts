@@ -134,11 +134,29 @@ export function invitationId() {
     byte.toString(16).padStart(2, '0'),
   ).join('');
 }
+// Compact transport encoding of the existing 160-bit hexadecimal ID.
+// Firestore paths, rules, drafts and old URLs continue using the original ID.
+export function compactInvitationId(id: string) {
+  if (!INVITATION_ID.test(id)) return id;
+  const bytes = Uint8Array.from(id.match(/.{2}/g) ?? [], byte => parseInt(byte, 16));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export function expandInvitationId(value: string): string {
+  if (INVITATION_ID.test(value) || value === 'demo') return value;
+  if (!/^[A-Za-z0-9_-]{27}$/.test(value)) return '';
+  try {
+    const bytes = atob(value.replace(/-/g, '+').replace(/_/g, '/') + '=');
+    if (bytes.length !== 20) return '';
+    const id = Array.from(bytes, byte => byte.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+    return compactInvitationId(id) === value ? id : '';
+  } catch { return ''; }
+}
 export function invitationUrl(id: string, current = window.location.href) {
   const url = new URL(current);
   url.search = '';
   url.hash = '';
-  url.searchParams.set('id', id);
+  if (INVITATION_ID.test(id)) url.searchParams.set('i', compactInvitationId(id));
+  else url.searchParams.set('id', id);
   return url.toString();
 }
 export function moveSchedule(items: ScheduleItem[], index: number, offset: -1 | 1) {

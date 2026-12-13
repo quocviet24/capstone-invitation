@@ -8,6 +8,7 @@ export const cues = {
   chime: { file: 'crystal-chime', gain: 0.42 },
   pop: { file: 'soft-pop', gain: 0.34 },
   success: { file: 'success', gain: 0.90 },
+  meow: { file: 'meow', gain: 0.85 },
 } as const;
 export type Cue = keyof typeof cues;
 export type SoundSettings = { enabled: boolean; music: boolean; effects: boolean; musicVolume: number; effectsVolume: number };

@@ -45,17 +45,20 @@ export function Reveal({
   className = '',
   index = 0,
   sound,
+  ready = true,
 }: {
   children: ReactNode;
   className?: string;
   index?: number;
   sound?: Cue;
+  ready?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, revealViewport);
-  useRevealSound(visible && Boolean(sound), sound ?? 'chime', undefined, 220 + Math.min(index, 4) * 260);
+  const show = visible && ready;
+  useRevealSound(show && Boolean(sound), sound ?? 'chime', undefined, 220 + Math.min(index, 4) * 260);
   return (
-    <div ref={ref} className={className} data-reveal={visible ? 'true' : 'false'} style={stagger(index)}>
+    <div ref={ref} className={className} data-reveal={show ? 'true' : 'false'} style={stagger(index)}>
       {children}
     </div>
   );
@@ -111,16 +114,16 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
   const [headingDelay, setHeadingDelay] = useState<number>();
   const [dateDelay, setDateDelay] = useState<number>();
   useEffect(() => {
-    if (headingVisible && headingDelay === undefined) setHeadingDelay(Math.max(260, 4800 - (performance.now() - startedAt.current)));
+    if (headingVisible && headingDelay === undefined) setHeadingDelay(Math.max(220, 3200 - (performance.now() - startedAt.current)));
   }, [headingVisible, headingDelay]);
   useEffect(() => {
-    if (dateVisible && dateDelay === undefined) setDateDelay(Math.max(260, 6900 - (performance.now() - startedAt.current)));
+    if (dateVisible && dateDelay === undefined) setDateDelay(Math.max(220, 4800 - (performance.now() - startedAt.current)));
   }, [dateVisible, dateDelay]);
   useEffect(() => {
     if (preview || reduced || !play) return;
-    play('whoosh', { once: 'hero-frame', delay: 1450 });
+    play('whoosh', { once: 'hero-frame', delay: 850 });
   }, [preview, reduced, play]);
-  useRevealSound(!preview && !reduced && headingDelay !== undefined, 'chime', 'hero-title', (headingDelay ?? 0) + 780);
+  useRevealSound(!preview && !reduced && headingDelay !== undefined, 'chime', 'hero-title', (headingDelay ?? 0) + 550);
   const [day, month] = dateLabel(event.startAt).split('/');
   const useCanvaDate =
     event.startAt === defaultEvent.startAt &&
@@ -173,7 +176,7 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
           fetchPriority="high"
           initial={preview || reduced ? false : { opacity: 0, translateY: 68, scale: 0.91 }}
           animate={{ opacity: 1, translateY: 0, scale: 1 }}
-          transition={{ duration: 1.65, delay: preview || reduced ? 0 : 2.40, ease }}
+          transition={{ duration: 1.2, delay: preview || reduced ? 0 : 1.50, ease }}
         />
       </div>
       <div className={styles.nameplate}>
@@ -246,21 +249,79 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
   );
 }
 
-function TimelineRow({ item, index }: { item: Invitation['schedule'][number]; index: number }) {
-  const ref = useRef<HTMLLIElement>(null);
-  const visible = useInView(ref, { ...revealViewport, amount: 0.2 });
-  useRevealSound(visible && index === 0, 'pop', undefined, 240);
+// Rows enter in document order, not independent CSS delays. A row starts only
+// once it is well inside the viewport and the previous row has settled.
+const ROW_DURATION = 1350; // CSS entrance is 1.25s, plus 100ms settling time.
+function useTimelineSequence(count: number, immediate: boolean) {
+  const ref = useRef<HTMLOListElement>(null);
+  const [eligible, setEligible] = useState(0);
+  const [started, setStarted] = useState(0);
+  const [completed, setCompleted] = useState(0);
+  useEffect(() => {
+    if (immediate || count === 0) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const list = ref.current;
+      if (!list) return;
+      const edge = window.innerHeight - Math.min(145, window.innerHeight * .22);
+      let reached = 0;
+      let passed = 0;
+      for (const row of Array.from(list.children)) {
+        const box = row.getBoundingClientRect();
+        if (box.top <= edge) reached += 1;
+        if (box.bottom < -70) passed += 1;
+      }
+      setEligible(value => Math.max(value, reached));
+      // A fast scroll must not leave the closing message blank for many seconds:
+      // rows already far above the screen settle immediately, in order.
+      if (passed) {
+        setStarted(value => Math.max(value, passed));
+        setCompleted(value => Math.max(value, passed));
+      }
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    queue();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(queue);
+    if (ref.current) observer?.observe(ref.current);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      observer?.disconnect();
+    };
+  }, [count, immediate]);
+  const ready = !immediate && started === completed && eligible > started && started < count;
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => setStarted(value => Math.max(value, started + 1)), started === 0 ? 1550 : 420);
+    return () => clearTimeout(timer);
+  }, [ready, started]);
+  useEffect(() => {
+    if (immediate || started <= completed) return;
+    const timer = setTimeout(() => setCompleted(value => Math.max(value, started)), ROW_DURATION);
+    return () => clearTimeout(timer);
+  }, [started, completed, immediate]);
+  return { ref, started: immediate ? count : started, completed: immediate ? count : completed, done: immediate || completed >= count };
+}
+
+function TimelineRow({ item, state }: { item: Invitation['schedule'][number]; state: 'false' | 'true' | 'done' }) {
   return (
-    <li ref={ref} data-row-reveal={visible ? 'true' : 'false'} style={stagger(index)}>
+    <li data-row-reveal={state}>
       <span className={styles.slot}>{item.start.replace(/^0/, '')} - {item.end.replace(/^0/, '')}</span>
       <span>{item.label}</span>
     </li>
   );
 }
 
-function PersonalTicket({ invitation, event }: { invitation: Invitation; event: EventSettings }) {
+function PersonalTicket({ invitation, event, preview }: { invitation: Invitation; event: EventSettings; preview: boolean }) {
   const label = useId();
   const greeting = greetingAsset(invitation.greetingLine);
+  const reduced = useReducedMotion();
+  const timeline = useTimelineSequence(invitation.schedule.length, preview || Boolean(reduced));
+  useRevealSound(!preview && !reduced && timeline.started > timeline.completed && timeline.started === 1, 'pop', 'timeline-first');
   return (
     <section className={styles.ticketSection} aria-labelledby={label}>
       <FlowerDecor variant="guest" />
@@ -284,19 +345,19 @@ function PersonalTicket({ invitation, event }: { invitation: Invitation; event: 
             <Reveal><h3>
               Lịch trình {dayLabel(event.startAt)}, {dateLabel(event.startAt)}
             </h3></Reveal>
-            <Reveal className={styles.timeline}>
-              <ol>
+            <div className={styles.timeline} data-sequence="true">
+              <ol ref={timeline.ref}>
                 {invitation.schedule.map((item, index) => (
-                  <TimelineRow key={item.id} item={item} index={index} />
+                  <TimelineRow key={item.id} item={item} state={index < timeline.completed ? 'done' : index < timeline.started ? 'true' : 'false'} />
                 ))}
               </ol>
-            </Reveal>
+            </div>
           </div>
         )}
         {invitation.closingMessage && (
-          <Reveal className={styles.closing}>{invitation.closingMessage}</Reveal>
+          <Reveal className={styles.closing} ready={timeline.done}>{invitation.closingMessage}</Reveal>
         )}
-        <Reveal className={styles.dress}>
+        <Reveal className={styles.dress} ready={timeline.done} index={invitation.closingMessage ? 4 : 0}>
           <strong>Trang phục</strong>
           <span>{invitation.dressCode || event.defaultDressCode}</span>
         </Reveal>
@@ -343,7 +404,7 @@ export function InvitationCard({
           )}
           <Card className={styles.card} aria-label="Thiệp mời">
             <Hero event={event} preview={preview} />
-            <PersonalTicket invitation={invitation} event={event} />
+            <PersonalTicket key={invitation.id} invitation={invitation} event={event} preview={preview} />
             <ResponseCard {...{ invitation, event, response, preview }} sectionId={id} />
           </Card>
         </div>

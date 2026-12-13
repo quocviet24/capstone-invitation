@@ -118,7 +118,7 @@ function ThanksDialog({ name, event, status, onDismiss }: { name: string; event:
         <img className={styles.thanksFlowerRight} src={asset('flower-full.svg')} alt="" />
         <span className={styles.thanksConfetti} aria-hidden="true">{confetti.map((style, index) => <i key={index} style={{ ...style, '--d': `${index % 7 * 55}ms` } as CSSProperties} />)}</span>
         <div className={styles.thanksCheck} aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M13 24l7 7 15-16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg></div>
-        <p className={styles.thanksEyebrow}>{event.hostName.toLocaleUpperCase('vi')} · {dateLabel(event.startAt).split('/').slice(0, 2).join('.')}</p>
+        <p className={styles.thanksEyebrow}>{event.hostName.normalize('NFC').toLocaleUpperCase('vi')} · {dateLabel(event.startAt).split('/').slice(0, 2).join('.')}</p>
         <h2 id={heading}>Cảm ơn {name}!</h2>
         <p id={description}>{message || 'Thảo đã nhận được phản hồi của bạn rồi!'}</p>
         {status && <p className={styles.thanksStatus}>Đã lưu: {statusLabel[status]}</p>}
@@ -340,6 +340,17 @@ export function ResponseCard({
   sectionId: string;
 }) {
   const { phone, facebookLabel, facebookUrl } = event.contact;
+  const endRef = useRef<HTMLSpanElement>(null);
+  const endReached = useInView(endRef, { once: true, amount: 0.5 });
+  const audio = useAudio();
+  const play = audio?.play;
+  const audioStarted = audio?.started;
+  const meowPlayed = useRef(false);
+  useEffect(() => {
+    if (preview || !endReached || !audioStarted || !play || meowPlayed.current) return;
+    meowPlayed.current = true;
+    play('meow', { once: 'invitation-end-meow', delay: 380, duck: 2300 });
+  }, [preview, endReached, audioStarted, play]);
   return (
     <section
       id={sectionId}
@@ -381,6 +392,7 @@ export function ResponseCard({
           />
         </footer></Reveal>
       </TicketSurface>
+      {!preview && <span ref={endRef} className={styles.endMarker} aria-hidden="true" />}
     </section>
   );
 }
