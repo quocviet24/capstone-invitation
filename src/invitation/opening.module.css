@@ -1,0 +1,128 @@
+.stage {
+  min-height: 100vh;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: max(30px, env(safe-area-inset-top)) 22px max(30px, env(safe-area-inset-bottom));
+  text-align: center;
+  color: #164a86;
+  background: #92d7fa;
+}
+.sky {
+  position: absolute;
+  inset: -4%;
+  z-index: -2;
+  background: url('/assets/sky.webp') center 38% / cover no-repeat;
+  animation: sky-drift 24s ease-in-out infinite alternate;
+}
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 48%, #eefaffb0, transparent 68%);
+  pointer-events: none;
+}
+.flowerLeft, .flowerRight {
+  position: absolute;
+  z-index: -1;
+  font-size: clamp(70px, 18vw, 220px);
+  line-height: 1;
+  color: #fff9;
+  pointer-events: none;
+  animation: flower-float 8s ease-in-out infinite alternate;
+}
+.flowerLeft { left: -3%; bottom: 6%; }
+.flowerRight { right: -3%; top: 9%; animation-delay: -4s; }
+.sparkles i { position: absolute; font-style: normal; color: #fff; font-size: 22px; animation: twinkle 3s ease-in-out infinite alternate; }
+.sparkles i:nth-child(1) { top: 23%; left: 18%; }
+.sparkles i:nth-child(2) { top: 58%; right: 15%; animation-delay: -1s; }
+.sparkles i:nth-child(3) { bottom: 14%; left: 29%; animation-delay: -2s; }
+.admin { position: absolute; top: 14px; right: 16px; z-index: 5; font-size: 12px; }
+.loading, .letterScene { width: min(100%, 460px); animation: scene-in .65s cubic-bezier(.22,1,.36,1) both; }
+.eyebrow { margin: 0 0 12px; font: 600 12px/1.5 var(--display); letter-spacing: .22em; color: #145a92; }
+.stage h1 { font: 600 clamp(28px, 7vw, 42px)/1.2 var(--display); margin: 0; color: #0f49a8; text-wrap: balance; }
+.description { font-size: 14px; line-height: 1.55; margin: 12px 0 0; }
+.loadingFlower { display: block; margin: 22px auto; font-size: 48px; line-height: 1; color: #197ac5; animation: spin 5s linear infinite; }
+.percent { font: 600 clamp(55px, 13vw, 76px)/1.25 var(--display); color: #0f49a8; font-variant-numeric: tabular-nums; margin: 16px 0 10px; }
+.track { height: 8px; border-radius: 20px; overflow: hidden; width: min(80%, 275px); margin: 0 auto; background: #ffffffb0; box-shadow: inset 0 1px 4px #145a9220; }
+.bar { height: 100%; background: linear-gradient(90deg,#258bd3,#1552b5); border-radius: inherit; transition: width .25s ease-out; }
+.letterScene { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.introText, .recipient { transition: opacity .55s ease, transform .6s ease; }
+.envelopeButton { width: min(100%, 342px); aspect-ratio: 1.58; border: 0; background: transparent; padding: 0; margin: 22px auto 3px; perspective: 1000px; border-radius: 9px; }
+.envelope { display: block; position: relative; width: 100%; height: 100%; perspective: 1000px; animation: envelope-float 4s ease-in-out infinite; transform-style: preserve-3d; }
+.envelope > span { display: block; position: absolute; }
+.back { inset: 0; border-radius: 9px; background: linear-gradient(135deg,#a8d6f5,#d8efff); border: 1px solid #b8def6; box-shadow: 0 18px 30px #14568e42; z-index: 0; }
+.paper { inset: 5% 6% 6%; border-radius: 6px; background: #fff; border: 1px solid #d1e7f7; color: #1454a6; z-index: 1; display: flex !important; flex-direction: column; align-items: center; justify-content: center; padding: 12px; gap: 6px; transition: transform .85s .47s cubic-bezier(.22,1,.36,1); box-shadow: 0 2px 10px #195d9b20; }
+.paper > span { font: 500 11px/1.2 var(--display); letter-spacing: .08em; }
+.paper > strong { font: 600 clamp(19px,5vw,27px)/1.2 var(--display); }
+.paper > .paperName { font: 600 16px/1.2 var(--display); overflow-wrap: anywhere; max-width: 100%; }
+.paper > .paperFlowers { color: #48a9e0; letter-spacing: .2em; }
+.leftFold { inset: 0; background: linear-gradient(135deg,#f6fcff,#c9e9fc); clip-path: polygon(0 0,53% 56%,0 100%); border-radius: 9px 0 0 9px; z-index: 2; }
+.rightFold { inset: 0; background: linear-gradient(225deg,#f3fbff,#c5e7fc); clip-path: polygon(100% 0,47% 56%,100% 100%); border-radius: 0 9px 9px 0; z-index: 2; }
+.bottomFold { inset: 0; background: linear-gradient(0deg,#bfe4fa,#e9f7ff); clip-path: polygon(0 100%,50% 35%,100% 100%); border-radius: 0 0 9px 9px; z-index: 3; }
+.flap { inset: 0; background: linear-gradient(175deg,#fff,#e1f2fd); clip-path: polygon(0 0,100% 0,50% 66%); border-radius: 9px 9px 0 0; transform-origin: center top; z-index: 4; transition: transform .7s cubic-bezier(.22,.8,.25,1), z-index 0s .32s; }
+.seal { z-index: 5; top: 60%; left: 50%; transform: translate(-50%,-50%); display: grid !important; place-items: center; width: 47px; aspect-ratio: 1; border-radius: 50%; border: 3px double #c4eaff; background: linear-gradient(135deg,#4db2ee,#1358b2); box-shadow: 0 4px 9px #104d9640; color: #fff; font-size: 26px; transition: opacity .2s, scale .25s; }
+.recipient { width: 100%; }
+.recipient p { font-size: 13px; margin: 0 0 4px; }
+.recipient > strong { display: block; font: 600 clamp(25px,6vw,34px)/1.25 var(--display); color: #0f49a8; overflow-wrap: anywhere; }
+.openButton { display: inline-flex; align-items: center; justify-content: center; gap: .7em; border-radius: 100px; border: 1px solid #fff9; background: linear-gradient(135deg,#227dca,#144ea8); color: #fff; min-height: 48px; padding: 10px 25px; margin-top: 17px; font-size: 14px; font-weight: 700; box-shadow: 0 8px 20px #1557a52b; transition: transform .2s, box-shadow .2s; }
+.openButton:hover { transform: translateY(-2px); box-shadow: 0 10px 24px #1557a545; }
+.openButton:active { transform: scale(.96); }
+.stage[data-opening] .envelope { animation: envelope-open 1.75s both; }
+.stage[data-opening] .flap { transform: rotateX(180deg); z-index: 0; }
+.stage[data-opening] .seal { opacity: 0; scale: .7; }
+.stage[data-opening] .paper { transform: translateY(-72%) rotate(-3deg); }
+.stage[data-opening] .introText, .stage[data-opening] .recipient { opacity: 0; transform: translateY(10px); }
+@keyframes sky-drift { to { transform: translate3d(2%,1%,0) scale(1.035); } }
+@keyframes flower-float { to { transform: translateY(-18px) rotate(14deg); } }
+@keyframes twinkle { from { opacity: .25; transform: scale(.7); } to { opacity: 1; transform: scale(1.15); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes scene-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes envelope-float { 50% { transform: translateY(-8px) rotate(-1deg); } }
+@keyframes envelope-open { 0% { transform: none; } 55% { transform: translateY(35px); opacity: 1; } 78% { transform: translateY(35px); opacity: 1; } 100% { transform: translateY(15px) scale(1.13); opacity: 0; } }
+@media (max-height: 620px) and (orientation: landscape) { .letterScene { gap: 10px; } .envelopeButton { width: min(100%, 245px); margin-block: 5px; } .stage { padding-block: 16px; } }
+
+/* V0.3 — complete flowers and a deliberately paced opening sequence. */
+.flowerLeft, .flowerRight { width: clamp(64px, 18vw, 220px); height: auto; aspect-ratio: 1; opacity: .75; }
+.flowerLeft { left: 4%; bottom: 7%; }
+.flowerRight { right: 4%; top: 9%; }
+.letterScene { animation: letter-scene-in .9s cubic-bezier(.16,1,.3,1) both; }
+.letterScene .introText { animation: scene-in .8s .08s cubic-bezier(.16,1,.3,1) both; }
+.letterScene .envelopeButton { animation: envelope-enter 1s .15s cubic-bezier(.16,1,.3,1) both; }
+.letterScene .recipient { animation: scene-in .8s .48s cubic-bezier(.16,1,.3,1) both; }
+.envelope { transform-style: flat; }
+.envelopeButton { isolation: isolate; }
+.envelopeButton:focus-visible { outline-offset: 8px; }
+.flap { transform-style: preserve-3d; backface-visibility: visible; }
+.paper { background: linear-gradient(155deg,#fff 40%,#edf8ff); }
+.paper::before { content: ''; position: absolute; inset: 7px; border: 1px solid #b8def6; border-radius: 3px; pointer-events: none; }
+.openButton { position: relative; overflow: hidden; animation: button-breathe 2.2s 1.4s ease-in-out infinite; }
+.openButton::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 20%, #ffffff38 48%, transparent 75%); transform: translateX(-130%); animation: button-shine 3.2s 1.5s ease-in-out infinite; }
+.stage[data-opening] .letterScene .introText, .stage[data-opening] .letterScene .recipient { animation: none; opacity: 0; transform: translateY(18px); }
+.stage[data-opening] .envelopeButton { animation: none; }
+.stage[data-opening] .envelope { animation: v3-envelope 2.35s cubic-bezier(.22,.75,.28,1) both; }
+.stage[data-opening] .flap { animation: v3-flap .76s .18s cubic-bezier(.22,.8,.25,1) both; transition: none; }
+.stage[data-opening] .seal { animation: seal-release .45s ease-out both; transition: none; }
+.stage[data-opening] .paper { animation: v3-paper-rise 1.62s .55s cubic-bezier(.16,1,.3,1) both; transition: none; }
+.stage[data-opening] .openButton { animation: none; }
+.sealBurst { position: absolute; left: 50%; top: 60%; z-index: 7; pointer-events: none; }
+.sealBurst i { position: absolute; left: 0; top: 0; font-style: normal; font-size: 16px; color: #fff; text-shadow: 0 0 9px #5ab9f0; animation: seal-spark .9s var(--d,0ms) ease-out both; }
+.transitionVeil { position: absolute; inset: 0; z-index: 12; pointer-events: none; background: radial-gradient(ellipse at center,#f6fcff,#d5eeff 78%,#abdff9); animation: invitation-veil 2.35s ease both; }
+@keyframes letter-scene-in { from { opacity: 0; transform: scale(.94) translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes envelope-enter { from { opacity: 0; transform: translateY(45px) scale(.78) rotate(-6deg); } 75% { opacity: 1; transform: scale(1.035) rotate(1deg); } to { opacity: 1; transform: none; } }
+@keyframes button-breathe { 50% { box-shadow: 0 0 0 7px #ffffff28, 0 8px 24px #1557a54a; } }
+@keyframes button-shine { 0%, 28% { transform: translateX(-130%); } 65%,100% { transform: translateX(130%); } }
+@keyframes seal-release { 0% { opacity: 1; transform: translate(-50%,-50%) scale(1); } 40% { opacity: 1; transform: translate(-50%,-50%) scale(1.35) rotate(-10deg); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(.2) rotate(15deg); } }
+@keyframes seal-spark { from { opacity: 1; transform: translate(-50%,-50%) scale(.5); } to { opacity: 0; transform: translate(var(--x),var(--y)) scale(1.1) rotate(90deg); } }
+@keyframes v3-flap { 0% { transform: rotateX(0); z-index: 4; } 49% { z-index: 4; } 51% { z-index: 0; } 100% { transform: rotateX(180deg); z-index: 0; } }
+@keyframes v3-envelope { 0% { transform: none; opacity: 1; } 18% { transform: translateY(8px) scale(.98); } 48% { transform: translateY(40px) scale(1); } 75% { transform: translateY(40px) scale(1.02); opacity: 1; } 100% { transform: translateY(34px) scale(1.12); opacity: 0; } }
+@keyframes v3-paper-rise { 0% { transform: none; z-index: 1; } 50% { transform: translateY(-88%) rotate(-3deg); z-index: 1; } 60% { transform: translateY(-90%) rotate(-2deg); z-index: 6; } 82% { transform: translateY(-54%) scale(1.18) rotate(0deg); z-index: 6; } 100% { transform: translateY(-39%) scale(1.5); z-index: 6; } }
+@keyframes invitation-veil { 0%,68% { opacity: 0; } 100% { opacity: 1; } }
+@media (max-height: 620px) and (orientation: landscape) {
+  .flowerLeft, .flowerRight { width: min(16vw, 115px); }
+}
+.stage[data-opening] .seal { scale: 1; }

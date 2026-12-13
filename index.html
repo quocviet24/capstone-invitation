@@ -10,21 +10,19 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg" />
     <title>Thiệp mời bảo vệ đồ án · Phương Thảo</title>
     <style>
+      body { margin: 0; }
       .boot {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: #edf7fd;
-        color: #164a86;
-        font:
-          600 1rem system-ui,
-          sans-serif;
+        min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+        text-align: center; background: #a9dff8 url('%BASE_URL%assets/sky.webp') center 38% / cover;
+        color: #164a86; font: 600 1rem system-ui, sans-serif; padding: 20px; box-sizing: border-box;
       }
+      .boot strong { display: block; font-size: 3rem; margin: 15px; font-variant-numeric: tabular-nums; }
+      .boot small { display: block; font-size: .85rem; }
+      .boot-track { display: block; margin: 12px auto; width: 180px; height: 7px; border-radius: 9px; background: #ffffffb0; }
     </style>
   </head>
   <body>
-    <div id="root"><p class="boot">Đang mở thiệp…</p></div>
+    <div id="root"><div class="boot" aria-busy="true"><div>CAPSTONE PROJECT DEFENSE<strong>0%</strong><span class="boot-track" aria-hidden="true"></span><small>Đang khởi động thiệp…</small></div></div></div>
     <noscript>Bật JavaScript để mở thiệp và gửi xác nhận tham gia.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

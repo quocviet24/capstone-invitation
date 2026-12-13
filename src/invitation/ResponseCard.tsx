@@ -1,3 +1,4 @@
+import { useAudio, useRevealSound } from '../audio/AudioProvider';
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { useInView } from 'motion/react';
 import {
@@ -13,10 +14,10 @@ import {
   type Status,
 } from '../domain';
 import { errorReason, repository } from '../services/repository';
-import { asset, Reveal } from './InvitationCard';
+import { asset, FlowerDecor, Reveal, TicketSurface } from './InvitationCard';
 import styles from './invitation.module.css';
 
-const units = ['Ngày', 'Giờ', 'Phút', 'Giây'];
+const units = ['NGÀY', 'GIỜ', 'PHÚT', 'GIÂY'] as const;
 const choices = Object.keys(statusLabel) as Status[];
 
 function useClock(visible: boolean) {
@@ -44,10 +45,12 @@ function useClock(visible: boolean) {
 function Countdown({ event }: { event: EventSettings }) {
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref);
+  const revealed = useInView(ref, { once: true, amount: 0.15 });
+  useRevealSound(revealed, 'chime');
   const now = useClock(visible);
   const state = countdown(event, now);
   return (
-    <div ref={ref} className={styles.countdown}>
+    <div ref={ref} className={styles.countdown} data-reveal={revealed ? 'true' : 'false'}>
       <h2 className={styles.countdownTitle}>
         <img
           src={asset('countdown-title.svg')}
@@ -59,7 +62,7 @@ function Countdown({ event }: { event: EventSettings }) {
       </h2>
       <div className={styles.countdownGrid} role="list">
         {state.units.map((value, index) => (
-          <div className={styles.countdownUnit} key={units[index]} role="listitem">
+          <div className={styles.countdownUnit} key={units[index]} role="listitem" style={{ '--i': index } as CSSProperties}>
             <strong key={value}>{String(value).padStart(2, '0')}</strong>
             <span>{units[index]}</span>
           </div>
@@ -89,11 +92,11 @@ function readDraft(key: string): { wish?: string; status?: Status } {
 }
 
 const confetti = Array.from(
-  { length: 12 },
+  { length: 28 },
   (_, index) =>
     ({
-      '--dx': Math.round(Math.cos((index * Math.PI) / 6) * (36 + index * 5)) + 'px',
-      '--dy': Math.round(Math.sin((index * Math.PI) / 6) * (36 + index * 5)) + 'px',
+      '--dx': Math.round(Math.cos((index * Math.PI) / 14) * (45 + index * 4)) + 'px',
+      '--dy': Math.round(Math.sin((index * Math.PI) / 14) * (45 + index * 4)) + 'px',
       '--piece-color': ['#0f49c6', '#38b6ff', '#95d7f8', '#f8dfac'][index % 4],
     }) as CSSProperties,
 );
@@ -110,6 +113,7 @@ function WishForm({
   preview: boolean;
 }) {
   const key = 'capstone-rsvp-draft:' + invitation.id;
+  const audio = useAudio();
   const [draft] = useState(() => (preview ? {} : readDraft(key)));
   const [wish, setWish] = useState(draft.wish ?? response?.wish ?? '');
   const [status, setStatus] = useState<Status | undefined>(draft.status ?? response?.status);
@@ -121,6 +125,10 @@ function WishForm({
   const [error, setError] = useState('');
   const lock = useRef(false);
   const firstChoice = useRef<HTMLInputElement>(null);
+  const rsvpRef = useRef<HTMLFieldSetElement>(null);
+  const sendRef = useRef<HTMLDivElement>(null);
+  const rsvpVisible = useInView(rsvpRef, { once: true, amount: 0.15 });
+  const sendVisible = useInView(sendRef, { once: true, amount: 0.15 });
   const wishId = useId();
   const hintId = useId();
   const feedbackId = useId();
@@ -174,6 +182,7 @@ function WishForm({
       if (!status) firstChoice.current?.focus();
       return;
     }
+    audio?.play('click');
     lock.current = true;
     setSubmitting(true);
     setError('');
@@ -181,6 +190,7 @@ function WishForm({
       await (await repository()).submit(invitation.id, { wish: message, status });
       setSaved(true);
       setCelebration((value) => value + 1);
+      audio?.play('success', { duck: 2200 });
       try {
         localStorage.removeItem(key);
       } catch {
@@ -201,7 +211,7 @@ function WishForm({
 
   return (
     <form className={styles.responseForm} onSubmit={submit} aria-busy={submitting}>
-      <Reveal className={styles.wish}>
+      <Reveal className={styles.wish} sound="paper">
         <h2>
           <label htmlFor={wishId}>Gửi lời nhắn/lời chúc cho Phương Thảo</label>
         </h2>
@@ -227,18 +237,18 @@ function WishForm({
           )}
         </div>
       </Reveal>
-      <fieldset className={styles.rsvp} disabled={submitting || preview || locked}>
+      <fieldset ref={rsvpRef} data-reveal={rsvpVisible ? 'true' : 'false'} className={styles.rsvp} disabled={submitting || preview || locked}>
         <legend>Xác nhận tham gia</legend>
         <p className={styles.prompt}>{locked ? 'Đã hết hạn gửi xác nhận.' : prompt}</p>
         <div className={styles.choices}>
           {choices.map((choice, index) => (
-            <label key={choice} data-checked={choice === status || undefined}>
+            <label key={choice} data-checked={choice === status || undefined} style={{ '--i': index } as CSSProperties}>
               <input
                 type="radio"
                 name={wishId + '-rsvp'}
                 value={choice}
                 checked={status === choice}
-                onChange={() => update(wish, choice)}
+                onChange={() => { audio?.play('click'); update(wish, choice); }}
                 ref={index === 0 ? firstChoice : undefined}
                 aria-invalid={Boolean(error && !status)}
                 aria-describedby={feedbackId}
@@ -251,7 +261,7 @@ function WishForm({
           ))}
         </div>
       </fieldset>
-      <div className={styles.sendWrap}>
+      <div ref={sendRef} data-reveal={sendVisible ? 'true' : 'false'} className={styles.sendWrap}>
         <button
           type="submit"
           className={styles.send}
@@ -312,11 +322,11 @@ export function ResponseCard({
       className={styles.responseSection}
       aria-label="Đếm ngược và xác nhận tham gia"
     >
-      <div className={styles.contactFlowers} aria-hidden="true" />
-      <div className={styles.ticket + ' ' + styles.responseTicket}>
+      <FlowerDecor variant="response" />
+      <TicketSurface className={styles.responseTicket}>
         <Countdown event={event} />
         <WishForm {...{ event, invitation, response, preview }} />
-        <footer className={styles.contact}>
+        <Reveal sound="chime"><footer className={styles.contact}>
           <div>
             <strong>Liên hệ cho em qua:</strong>
             <ul>
@@ -345,8 +355,8 @@ export function ResponseCard({
             loading="lazy"
             decoding="async"
           />
-        </footer>
-      </div>
+        </footer></Reveal>
+      </TicketSurface>
     </section>
   );
 }

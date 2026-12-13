@@ -1,3 +1,5 @@
+import { useAudio, useRevealSound } from '../audio/AudioProvider';
+import type { Cue } from '../audio/audioConfig';
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   MotionConfig,
@@ -5,8 +7,6 @@ import {
   domAnimation,
   useInView,
   useReducedMotion,
-  useScroll,
-  useTransform,
 } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useRef } from 'react';
@@ -31,18 +31,42 @@ export function Reveal({
   children,
   className = '',
   index = 0,
+  sound,
 }: {
   children: ReactNode;
   className?: string;
   index?: number;
+  sound?: Cue;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const visible = useInView(ref, { once: true, amount: 'some' });
+  const visible = useInView(ref, { once: true, amount: 'some', margin: '0px 0px -8px 0px' });
+  useRevealSound(visible && Boolean(sound), sound ?? 'chime', undefined, Math.min(index, 2) * 75);
   return (
-    <div ref={ref} className={className} data-reveal={visible || undefined} style={stagger(index)}>
+    <div ref={ref} className={className} data-reveal={visible ? 'true' : 'false'} style={stagger(index)}>
       {children}
     </div>
   );
+}
+
+// The former Canva flower layers include cropped petals. Full SVG flowers can
+// overlap the paper naturally, without a rectangular crop at section edges.
+export function FlowerDecor({ variant }: { variant: 'hero' | 'guest' | 'response' }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref, { amount: 'some' });
+  return (
+    <div ref={ref} className={styles.flowerDecor} data-variant={variant} data-moving={visible || undefined} aria-hidden="true">
+      {[0, 1, 2].map((index) => (
+        <img key={index} src={asset('flower-full.svg')} alt="" width="240" height="240" className={styles.fullFlower} style={stagger(index)} />
+      ))}
+    </div>
+  );
+}
+
+export function TicketSurface({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref, { once: true, amount: 'some' });
+  useRevealSound(visible, 'whoosh');
+  return <div ref={ref} className={`${styles.ticket} ${className}`} data-ticket-reveal={visible ? 'true' : 'false'}>{children}</div>;
 }
 
 export function Avatar({ source, className = '' }: { source?: string; className?: string }) {
@@ -63,12 +87,14 @@ export function Avatar({ source, className = '' }: { source?: string; className?
 }
 
 function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 15]);
-  const skyOffset = useTransform(scrollYProgress, [0, 1], [0, 29]);
+  // Keep the portrait entrance, without continuous scroll-linked transforms.
   const reduced = useReducedMotion();
-  const visible = useInView(ref, { amount: 0.12 });
+  const play = useAudio()?.play;
+  useEffect(() => {
+    if (preview || reduced || !play) return;
+    play('whoosh', { once: 'hero-frame', delay: 240 });
+    play('chime', { once: 'hero-title', delay: 1620 });
+  }, [preview, reduced, play]);
   const [day, month] = dateLabel(event.startAt).split('/');
   const useCanvaDate =
     event.startAt === defaultEvent.startAt &&
@@ -77,21 +103,9 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
     event.location === defaultEvent.location;
   return (
     <section
-      ref={ref}
       className={styles.hero}
       aria-label="Thư mời tham dự"
-      data-moving={(visible && !preview) || undefined}
     >
-      <m.img
-        aria-hidden="true"
-        className={styles.heroSky}
-        src={asset('sky.webp')}
-        alt=""
-        width="900"
-        height="1600"
-        fetchPriority="high"
-        style={reduced || preview ? {} : { y: skyOffset }}
-      />
       {event.englishTitle === defaultEvent.englishTitle ? (
         <div className={styles.heroType} aria-hidden="true">
           {[0, 1, 2, 3].map((index) => (
@@ -115,20 +129,7 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
           ))}
         </div>
       )}
-      <img
-        className={styles.heroFlowerRight}
-        src={asset('hero-flower-right.webp')}
-        alt=""
-        width="810"
-        height="1440"
-      />
-      <img
-        className={styles.heroFlowerLeft}
-        src={asset('hero-flower-left.webp')}
-        alt=""
-        width="360"
-        height="620"
-      />
+      <FlowerDecor variant="hero" />
       <img
         className={styles.polaroid}
         src={asset('polaroid.webp')}
@@ -137,18 +138,18 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
         height="905"
         fetchPriority="high"
       />
-      <m.div className={styles.portrait} style={reduced || preview ? {} : { y }}>
+      <div className={styles.portrait}>
         <m.img
           src={asset('portrait.webp')}
           alt={'Chân dung ' + defaultEvent.hostName}
           width="710"
           height="747"
           fetchPriority="high"
-          initial={preview || reduced ? false : { opacity: 0.25, translateY: 6 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={{ duration: 0.45, ease }}
+          initial={preview || reduced ? false : { opacity: 0, translateY: 68, scale: 0.91 }}
+          animate={{ opacity: 1, translateY: 0, scale: 1 }}
+          transition={{ duration: 1.25, delay: preview || reduced ? 0 : 0.48, ease }}
         />
-      </m.div>
+      </div>
       <div className={styles.nameplate}>
         <img src={asset('nameplate.webp')} alt="" width="462" height="160" />
         {event.hostName === defaultEvent.hostName ? (
@@ -219,14 +220,26 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
   );
 }
 
+function TimelineRow({ item, index }: { item: Invitation['schedule'][number]; index: number }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const visible = useInView(ref, { once: true, amount: 0.1 });
+  useRevealSound(visible && index === 0, 'pop');
+  return (
+    <li ref={ref} data-row-reveal={visible ? 'true' : 'false'} style={stagger(index)}>
+      <span className={styles.slot}>{item.start.replace(/^0/, '')} - {item.end.replace(/^0/, '')}</span>
+      <span>{item.label}</span>
+    </li>
+  );
+}
+
 function PersonalTicket({ invitation, event }: { invitation: Invitation; event: EventSettings }) {
   const label = useId();
   return (
     <section className={styles.ticketSection} aria-labelledby={label}>
-      <div className={styles.ticketFlowers} aria-hidden="true" />
-      <Reveal className={styles.ticket}>
+      <FlowerDecor variant="guest" />
+      <TicketSurface className={styles.personalTicket}>
         <Reveal className={styles.salutation}>{invitation.greetingLine}</Reveal>
-        <Reveal index={1} className={styles.avatarWrap}>
+        <Reveal index={1} className={styles.avatarWrap} sound="chime">
           <Avatar source={invitation.avatarData} className={styles.avatar} />
         </Reveal>
         <Reveal index={2}>
@@ -239,18 +252,13 @@ function PersonalTicket({ invitation, event }: { invitation: Invitation; event: 
         </Reveal>
         {!!invitation.schedule.length && (
           <div className={styles.schedule}>
-            <h3>
+            <Reveal><h3>
               Lịch trình {dayLabel(event.startAt)}, {dateLabel(event.startAt)}
-            </h3>
+            </h3></Reveal>
             <Reveal className={styles.timeline}>
               <ol>
                 {invitation.schedule.map((item, index) => (
-                  <li key={item.id} style={stagger(index)}>
-                    <span className={styles.slot}>
-                      {item.start.replace(/^0/, '')} - {item.end.replace(/^0/, '')}
-                    </span>
-                    <span>{item.label}</span>
-                  </li>
+                  <TimelineRow key={item.id} item={item} index={index} />
                 ))}
               </ol>
             </Reveal>
@@ -259,11 +267,11 @@ function PersonalTicket({ invitation, event }: { invitation: Invitation; event: 
         {invitation.closingMessage && (
           <Reveal className={styles.closing}>{invitation.closingMessage}</Reveal>
         )}
-        <p className={styles.dress}>
+        <Reveal className={styles.dress}>
           <strong>Trang phục</strong>
           <span>{invitation.dressCode || event.defaultDressCode}</span>
-        </p>
-      </Reveal>
+        </Reveal>
+      </TicketSurface>
     </section>
   );
 }

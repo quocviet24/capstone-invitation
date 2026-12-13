@@ -1,0 +1,17 @@
+CAPSTONE INVITATION — AUDIO CREDITS (V0.4)
+
+Music
+'Felicity' by Scott Buckley — released under CC BY 4.0. www.scottbuckley.com.au
+Original: https://www.scottbuckley.com.au/library/felicity/
+License: https://creativecommons.org/licenses/by/4.0/
+Changes: re-encoded as 96 kbps MP3, short fades at both ends. Runtime volume, looping and ducking.
+
+Sound effects (CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/)
+- envelope-open.mp3 and paper-slide.mp3: Handling a letter — MarcelWagner, https://freesound.org/s/632116/ (cropped excerpts, mono, fades, gain and compression)
+- magic-sparkle.mp3: Whoosh Magic Sparkle — Qvantor, https://freesound.org/s/877981/ (trimmed, fades, gain and compression)
+- soft-whoosh.mp3: Stick Whoosh 7 (Soft) — Sadiquecat, https://freesound.org/s/802465/ (trimmed, mono, fades, gain and compression; CC0 indicated in original file metadata)
+- crystal-chime.mp3: Starry_UI_Click_64 — SignatureSoundsOrg, https://freesound.org/s/876011/ (trimmed, fades, gain and compression)
+- success.mp3: Success Vibraphone Triad — Qvantor, https://freesound.org/s/878602/ (trimmed, fades, gain and compression)
+- soft-pop.mp3: Task Complete Pop — Qvantor, https://freesound.org/s/878606/ (mono, fades, gain and compression)
+- button-click.mp3: Interface Sounds / click_001.ogg — Kenney, https://kenney.nl/assets/interface-sounds (mono, fades, gain and compression)
+Qvantor pack license and Kenney license were included in the uploaded originals.

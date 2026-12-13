@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <linearGradient id="petal" x1="120" y1="120" x2="120" y2="8" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BCE8FF" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#F0FBFF" stop-opacity=".96"/>
+    </linearGradient>
+    <path id="p" d="M120 120C102 98 83 58 92 30C101 1 123 0 136 18C157 47 143 91 120 120Z" fill="url(#petal)"/>
+  </defs>
+  <use href="#p" transform="rotate(-12 120 120)"/>
+  <use href="#p" transform="rotate(48 120 120)"/>
+  <use href="#p" transform="rotate(108 120 120)"/>
+  <use href="#p" transform="rotate(168 120 120)"/>
+  <use href="#p" transform="rotate(228 120 120)"/>
+  <use href="#p" transform="rotate(288 120 120)"/>
+</svg>
