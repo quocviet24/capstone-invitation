@@ -5,6 +5,7 @@ import {
   closed,
   countdown,
   dateLabel,
+  defaultEvent,
   MAX_WISH,
   nameOf,
   statusLabel,
@@ -14,11 +15,11 @@ import {
   type Status,
 } from '../domain';
 import { errorReason, repository } from '../services/repository';
-import { asset, FlowerDecor, Reveal, TicketSurface } from './InvitationCard';
+import { asset, FlowerDecor, Reveal, revealViewport, TicketSurface } from './InvitationCard';
 import styles from './invitation.module.css';
 
 const units = ['NGÀY', 'GIỜ', 'PHÚT', 'GIÂY'] as const;
-const choices = Object.keys(statusLabel) as Status[];
+const choices: Status[] = ['not_attending', 'attending', 'maybe'];
 
 function useClock(visible: boolean) {
   const [now, setNow] = useState(Date.now);
@@ -45,8 +46,8 @@ function useClock(visible: boolean) {
 function Countdown({ event }: { event: EventSettings }) {
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref);
-  const revealed = useInView(ref, { once: true, amount: 0.15 });
-  useRevealSound(revealed, 'chime');
+  const revealed = useInView(ref, revealViewport);
+  useRevealSound(revealed, 'chime', undefined, 520);
   const now = useClock(visible);
   const state = countdown(event, now);
   return (
@@ -101,6 +102,33 @@ const confetti = Array.from(
     }) as CSSProperties,
 );
 
+function ThanksDialog({ name, event, status, onDismiss }: { name: string; event: EventSettings; status?: Status; onDismiss: () => void }) {
+  const message = event.thanks === defaultEvent.thanks ? 'Thảo đã nhận được phản hồi của bạn rồi!' : event.thanks.replaceAll('{name}', name);
+  const ref = useRef<HTMLDialogElement>(null);
+  const heading = useId();
+  const description = useId();
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} className={styles.thanksDialog} aria-labelledby={heading} aria-describedby={description} onClose={onDismiss} onClick={(event) => { if (event.target === event.currentTarget) ref.current?.close(); }}>
+      <div className={styles.thanksCard}>
+        <img className={styles.thanksFlowerLeft} src={asset('flower-full.svg')} alt="" />
+        <img className={styles.thanksFlowerRight} src={asset('flower-full.svg')} alt="" />
+        <span className={styles.thanksConfetti} aria-hidden="true">{confetti.map((style, index) => <i key={index} style={{ ...style, '--d': `${index % 7 * 55}ms` } as CSSProperties} />)}</span>
+        <div className={styles.thanksCheck} aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M13 24l7 7 15-16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg></div>
+        <p className={styles.thanksEyebrow}>{event.hostName.toLocaleUpperCase('vi')} · {dateLabel(event.startAt).split('/').slice(0, 2).join('.')}</p>
+        <h2 id={heading}>Cảm ơn {name}!</h2>
+        <p id={description}>{message || 'Thảo đã nhận được phản hồi của bạn rồi!'}</p>
+        {status && <p className={styles.thanksStatus}>Đã lưu: {statusLabel[status]}</p>}
+        <p className={styles.thanksNote}>Lời nhắn và xác nhận của bạn đã được lưu. Bạn vẫn có thể chỉnh sửa và gửi lại.</p>
+        <button type="button" className={styles.thanksClose} onClick={() => ref.current?.close()}>Quay lại thiệp <span aria-hidden="true">✿</span></button>
+      </div>
+    </dialog>
+  );
+}
+
 function WishForm({
   event,
   invitation,
@@ -127,8 +155,8 @@ function WishForm({
   const firstChoice = useRef<HTMLInputElement>(null);
   const rsvpRef = useRef<HTMLFieldSetElement>(null);
   const sendRef = useRef<HTMLDivElement>(null);
-  const rsvpVisible = useInView(rsvpRef, { once: true, amount: 0.15 });
-  const sendVisible = useInView(sendRef, { once: true, amount: 0.15 });
+  const rsvpVisible = useInView(rsvpRef, revealViewport);
+  const sendVisible = useInView(sendRef, revealViewport);
   const wishId = useId();
   const hintId = useId();
   const feedbackId = useId();
@@ -261,7 +289,7 @@ function WishForm({
           ))}
         </div>
       </fieldset>
-      <div ref={sendRef} data-reveal={sendVisible ? 'true' : 'false'} className={styles.sendWrap}>
+      <div ref={sendRef} tabIndex={-1} data-reveal={sendVisible ? 'true' : 'false'} className={styles.sendWrap}>
         <button
           type="submit"
           className={styles.send}
@@ -278,13 +306,6 @@ function WishForm({
             'Gửi xác nhận'
           )}
         </button>
-        {celebration > 0 && (
-          <span key={celebration} className={styles.confetti} aria-hidden="true">
-            {confetti.map((style, index) => (
-              <i key={index} style={style} />
-            ))}
-          </span>
-        )}
       </div>
       <div id={feedbackId} aria-live="polite">
         {error && (
@@ -298,6 +319,9 @@ function WishForm({
           </p>
         )}
       </div>
+      {celebration > 0 && (
+        <ThanksDialog name={nameOf(invitation)} event={event} status={status} onDismiss={() => { setCelebration(0); sendRef.current?.focus({ preventScroll: true }); }} />
+      )}
     </form>
   );
 }

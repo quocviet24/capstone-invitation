@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { INVITATION_ID } from '../domain';
 import { errorReason, isLocalDemo, repository, type GuestData } from '../services/repository';
 import { GuestNotice } from './GuestNotice';
-import { asset, InvitationCard } from './InvitationCard';
+import { asset, greetingAsset, InvitationCard } from './InvitationCard';
 import { OpeningExperience } from './OpeningExperience';
 
 // Progress is measured by completed loading tasks, not by a simulated timer.
@@ -68,6 +68,8 @@ function GuestExperience({ id, retry }: { id: string; retry: () => void }) {
       } catch {
         source = ''; // Use the original placeholder if an avatar is missing or corrupt.
       }
+      const greeting = greetingAsset(data.invitation.greetingLine);
+      if (greeting) await preloadImage(asset(greeting)).catch(() => {});
       done();
       return { ...data, invitation: { ...data.invitation, avatarData: source } };
     }

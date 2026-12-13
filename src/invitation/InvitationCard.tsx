@@ -26,6 +26,19 @@ import styles from './invitation.module.css';
 export const asset = (name: string) => import.meta.env.BASE_URL + 'assets/' + name;
 const ease = [0.22, 1, 0.36, 1] as const;
 export const stagger = (index: number) => ({ '--i': Math.min(index, 8) }) as CSSProperties;
+// A reveal begins only after the element has entered the viewport by ~52px.
+// Use 'some' for tall blocks so long text can never get stuck hidden.
+export const revealViewport = { once: true, amount: 'some', margin: '0px 0px -52px 0px' } as const;
+const greetingArtwork: Record<string, string> = {
+  'MỜI ANH NI': 'greeting-moi-anh-ni.svg',
+  'EM MỜI ANH': 'greeting-em-moi-anh.svg',
+  'MỜI ANH': 'greeting-moi-anh.svg',
+  'MỜI EM': 'greeting-moi-em.svg',
+  'EM MỜI EM': 'greeting-em-moi-em.svg',
+  'MỜI EM NI': 'greeting-moi-em-ni.svg',
+  'MỜI ANH EM': 'greeting-moi-anh-em.svg',
+};
+export const greetingAsset = (text: string) => greetingArtwork[text.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleUpperCase('vi')];
 
 export function Reveal({
   children,
@@ -39,8 +52,8 @@ export function Reveal({
   sound?: Cue;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const visible = useInView(ref, { once: true, amount: 'some', margin: '0px 0px -8px 0px' });
-  useRevealSound(visible && Boolean(sound), sound ?? 'chime', undefined, Math.min(index, 2) * 75);
+  const visible = useInView(ref, revealViewport);
+  useRevealSound(visible && Boolean(sound), sound ?? 'chime', undefined, 220 + Math.min(index, 4) * 260);
   return (
     <div ref={ref} className={className} data-reveal={visible ? 'true' : 'false'} style={stagger(index)}>
       {children}
@@ -64,8 +77,8 @@ export function FlowerDecor({ variant }: { variant: 'hero' | 'guest' | 'response
 
 export function TicketSurface({ children, className = '' }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const visible = useInView(ref, { once: true, amount: 'some' });
-  useRevealSound(visible, 'whoosh');
+  const visible = useInView(ref, revealViewport);
+  useRevealSound(visible, 'whoosh', undefined, 180);
   return <div ref={ref} className={`${styles.ticket} ${className}`} data-ticket-reveal={visible ? 'true' : 'false'}>{children}</div>;
 }
 
@@ -90,11 +103,24 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
   // Keep the portrait entrance, without continuous scroll-linked transforms.
   const reduced = useReducedMotion();
   const play = useAudio()?.play;
+  const headingRef = useRef<HTMLElement>(null);
+  const dateRef = useRef<HTMLDivElement>(null);
+  const headingVisible = useInView(headingRef, revealViewport);
+  const dateVisible = useInView(dateRef, revealViewport);
+  const startedAt = useRef(performance.now());
+  const [headingDelay, setHeadingDelay] = useState<number>();
+  const [dateDelay, setDateDelay] = useState<number>();
+  useEffect(() => {
+    if (headingVisible && headingDelay === undefined) setHeadingDelay(Math.max(260, 4800 - (performance.now() - startedAt.current)));
+  }, [headingVisible, headingDelay]);
+  useEffect(() => {
+    if (dateVisible && dateDelay === undefined) setDateDelay(Math.max(260, 6900 - (performance.now() - startedAt.current)));
+  }, [dateVisible, dateDelay]);
   useEffect(() => {
     if (preview || reduced || !play) return;
-    play('whoosh', { once: 'hero-frame', delay: 240 });
-    play('chime', { once: 'hero-title', delay: 1620 });
+    play('whoosh', { once: 'hero-frame', delay: 1450 });
   }, [preview, reduced, play]);
+  useRevealSound(!preview && !reduced && headingDelay !== undefined, 'chime', 'hero-title', (headingDelay ?? 0) + 780);
   const [day, month] = dateLabel(event.startAt).split('/');
   const useCanvaDate =
     event.startAt === defaultEvent.startAt &&
@@ -147,7 +173,7 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
           fetchPriority="high"
           initial={preview || reduced ? false : { opacity: 0, translateY: 68, scale: 0.91 }}
           animate={{ opacity: 1, translateY: 0, scale: 1 }}
-          transition={{ duration: 1.25, delay: preview || reduced ? 0 : 0.48, ease }}
+          transition={{ duration: 1.65, delay: preview || reduced ? 0 : 2.40, ease }}
         />
       </div>
       <div className={styles.nameplate}>
@@ -164,7 +190,7 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
           <span>{event.hostName}</span>
         )}
       </div>
-      <header className={styles.heroHeading}>
+      <header ref={headingRef} className={styles.heroHeading} data-hero-reveal={headingDelay !== undefined ? 'true' : 'false'} style={{ '--hero-delay': `${headingDelay ?? 0}ms` } as CSSProperties}>
         <p>
           <img
             className={styles.subtitleArt}
@@ -188,7 +214,7 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
           )}
         </h1>
       </header>
-      <div className={styles.heroDate}>
+      <div ref={dateRef} className={styles.heroDate} data-hero-reveal={dateDelay !== undefined ? 'true' : 'false'} style={{ '--hero-delay': `${dateDelay ?? 0}ms` } as CSSProperties}>
         {useCanvaDate ? (
           <img
             className={styles.dateArt}
@@ -222,8 +248,8 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
 
 function TimelineRow({ item, index }: { item: Invitation['schedule'][number]; index: number }) {
   const ref = useRef<HTMLLIElement>(null);
-  const visible = useInView(ref, { once: true, amount: 0.1 });
-  useRevealSound(visible && index === 0, 'pop');
+  const visible = useInView(ref, { ...revealViewport, amount: 0.2 });
+  useRevealSound(visible && index === 0, 'pop', undefined, 240);
   return (
     <li ref={ref} data-row-reveal={visible ? 'true' : 'false'} style={stagger(index)}>
       <span className={styles.slot}>{item.start.replace(/^0/, '')} - {item.end.replace(/^0/, '')}</span>
@@ -234,11 +260,14 @@ function TimelineRow({ item, index }: { item: Invitation['schedule'][number]; in
 
 function PersonalTicket({ invitation, event }: { invitation: Invitation; event: EventSettings }) {
   const label = useId();
+  const greeting = greetingAsset(invitation.greetingLine);
   return (
     <section className={styles.ticketSection} aria-labelledby={label}>
       <FlowerDecor variant="guest" />
       <TicketSurface className={styles.personalTicket}>
-        <Reveal className={styles.salutation}>{invitation.greetingLine}</Reveal>
+        <Reveal className={styles.salutation}>
+          {greeting ? <img className={styles.greetingArt} src={asset(greeting)} alt={invitation.greetingLine} decoding="async" /> : <span>{invitation.greetingLine}</span>}
+        </Reveal>
         <Reveal index={1} className={styles.avatarWrap} sound="chime">
           <Avatar source={invitation.avatarData} className={styles.avatar} />
         </Reveal>

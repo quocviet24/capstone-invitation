@@ -28,12 +28,12 @@ export function OpeningExperience({ progress, invitation, hostName, demo, onOpen
       onOpen();
       return;
     }
-    audio?.play('envelope', { delay: 180, duck: 1700 });
-    audio?.play('paper', { delay: 550 });
-    audio?.play('sparkle', { delay: 1100, duck: 2300 });
-    audio?.play('whoosh', { delay: 1920 });
+    audio?.play('envelope', { delay: 650, duck: 1700 });
+    audio?.play('paper', { delay: 1850 });
+    audio?.play('sparkle', { delay: 2700, duck: 2200 });
+    audio?.play('whoosh', { delay: 4070 });
     setOpening(true);
-    timer.current = setTimeout(onOpen, 2350);
+    timer.current = setTimeout(onOpen, 4800);
   }
 
   return (
@@ -75,9 +75,9 @@ export function OpeningExperience({ progress, invitation, hostName, demo, onOpen
               <span className={styles.bottomFold} />
               <span className={styles.flap} />
               <span className={styles.seal}>✿</span>
-              {opening && <span className={styles.sealBurst}>{Array.from({ length: 12 }, (_, index) => {
-                const angle = index * Math.PI / 6;
-                return <i key={index} style={{ '--x': `${Math.cos(angle) * 94}px`, '--y': `${Math.sin(angle) * 94}px`, '--d': `${index * 14}ms` } as CSSProperties}>✦</i>;
+              {opening && <span className={styles.sealBurst}>{Array.from({ length: 18 }, (_, index) => {
+                const angle = index * Math.PI / 9;
+                return <i key={index} style={{ '--x': `${Math.cos(angle) * (90 + index % 3 * 18)}px`, '--y': `${Math.sin(angle) * (90 + index % 3 * 18)}px`, '--d': `${index * 27}ms` } as CSSProperties}>✦</i>;
               })}</span>}
             </span>
           </button>
@@ -90,7 +90,11 @@ export function OpeningExperience({ progress, invitation, hostName, demo, onOpen
           </div>
         </div>
       )}
-      {opening && <div className={styles.transitionVeil} aria-hidden="true" />}
+      {opening && <>
+        <div className={styles.openingHalo} aria-hidden="true"><i /><i /></div>
+        <div className={styles.magicTrail} aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} style={{ '--x': `${12 + (index * 37) % 76}%`, '--y': `${18 + (index * 19) % 65}%`, '--d': `${index * 85}ms` } as CSSProperties}>✧</i>)}</div>
+        <div className={styles.transitionVeil} aria-hidden="true" />
+      </>}
     </main>
   );
 }
