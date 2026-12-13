@@ -251,7 +251,9 @@ function Hero({ event, preview }: { event: EventSettings; preview: boolean }) {
 
 // Rows enter in document order, not independent CSS delays. A row starts only
 // once it is well inside the viewport and the previous row has settled.
-const ROW_DURATION = 1350; // CSS entrance is 1.25s, plus 100ms settling time.
+const FIRST_ROW_DELAY = 900;
+const NEXT_ROW_DELAY = 180;
+const ROW_DURATION = 760; // Faster V0.8 timeline; visual motion stays readable.
 function useTimelineSequence(count: number, immediate: boolean) {
   const ref = useRef<HTMLOListElement>(null);
   const [eligible, setEligible] = useState(0);
@@ -296,7 +298,7 @@ function useTimelineSequence(count: number, immediate: boolean) {
   const ready = !immediate && started === completed && eligible > started && started < count;
   useEffect(() => {
     if (!ready) return;
-    const timer = setTimeout(() => setStarted(value => Math.max(value, started + 1)), started === 0 ? 1550 : 420);
+    const timer = setTimeout(() => setStarted(value => Math.max(value, started + 1)), started === 0 ? FIRST_ROW_DELAY : NEXT_ROW_DELAY);
     return () => clearTimeout(timer);
   }, [ready, started]);
   useEffect(() => {
@@ -320,8 +322,19 @@ function PersonalTicket({ invitation, event, preview }: { invitation: Invitation
   const label = useId();
   const greeting = greetingAsset(invitation.greetingLine);
   const reduced = useReducedMotion();
+  const audio = useAudio();
+  const play = audio?.play;
+  const audioStarted = audio?.started;
   const timeline = useTimelineSequence(invitation.schedule.length, preview || Boolean(reduced));
-  useRevealSound(!preview && !reduced && timeline.started > timeline.completed && timeline.started === 1, 'pop', 'timeline-first');
+  const soundedRows = useRef(0);
+  useEffect(() => {
+    if (preview || reduced || !audioStarted || !play) return;
+    if (timeline.started <= soundedRows.current) return;
+    for (let index = soundedRows.current; index < timeline.started; index += 1) {
+      play('pop', { once: `timeline-row-${invitation.id}-${index + 1}`, delay: index === 0 ? 40 : 0 });
+    }
+    soundedRows.current = timeline.started;
+  }, [preview, reduced, audioStarted, play, timeline.started, invitation.id]);
   return (
     <section className={styles.ticketSection} aria-labelledby={label}>
       <FlowerDecor variant="guest" />

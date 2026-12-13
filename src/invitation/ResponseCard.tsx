@@ -382,14 +382,23 @@ export function ResponseCard({
               </li>
             </ul>
           </div>
-          <img
-            src={asset('cat.webp')}
-            alt="Chú mèo nằm trên cỏ"
-            width="330"
-            height="207"
-            loading="lazy"
-            decoding="async"
-          />
+          <button
+            type="button"
+            className={styles.catButton}
+            onClick={() => play?.('meow', { duck: 2100 })}
+            aria-label="Phát tiếng mèo"
+            title="Bấm mèo để nghe meo meo"
+          >
+            <img
+              className={styles.catImage}
+              src={asset('cat.webp')}
+              alt="Chú mèo nằm trên cỏ"
+              width="330"
+              height="207"
+              loading="lazy"
+              decoding="async"
+            />
+          </button>
         </footer></Reveal>
       </TicketSurface>
       {!preview && <span ref={endRef} className={styles.endMarker} aria-hidden="true" />}
