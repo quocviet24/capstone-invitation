@@ -1,0 +1,4 @@
+{
+  "indexes": [],
+  "fieldOverrides": [{ "collectionGroup": "capstoneAvatars", "fieldPath": "avatarData", "indexes": [] }]
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "file": "sky.webp",
+    "width": 900,
+    "height": 1600,
+    "bytes": 49468,
+    "transparent": false,
+    "page": 1,
+    "purpose": "Nền trời và mây"
+  },
+  {
+    "file": "hero-type.webp",
+    "width": 810,
+    "height": 365,
+    "bytes": 94652,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Chữ nền lặp"
+  },
+  {
+    "file": "hero-flower-right.webp",
+    "width": 810,
+    "height": 1440,
+    "bytes": 16956,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Hoa lớn bên khung"
+  },
+  {
+    "file": "hero-flower-left.webp",
+    "width": 360,
+    "height": 620,
+    "bytes": 3416,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Hoa nhỏ quanh chân dung"
+  },
+  {
+    "file": "polaroid.webp",
+    "width": 810,
+    "height": 905,
+    "bytes": 35178,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Khung Polaroid và nền hoa lá"
+  },
+  {
+    "file": "portrait.webp",
+    "width": 710,
+    "height": 747,
+    "bytes": 35030,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Chân dung Phương Thảo"
+  },
+  {
+    "file": "nameplate.webp",
+    "width": 462,
+    "height": 160,
+    "bytes": 8878,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Nền thanh tên nghiêng"
+  },
+  {
+    "file": "ticket-flowers.webp",
+    "width": 810,
+    "height": 1270,
+    "bytes": 19534,
+    "transparent": true,
+    "page": 2,
+    "purpose": "Họa tiết quanh vé khách"
+  },
+  {
+    "file": "ticket.webp",
+    "width": 720,
+    "height": 1278,
+    "bytes": 16088,
+    "transparent": true,
+    "page": 2,
+    "purpose": "Viền vé co giãn"
+  },
+  {
+    "file": "avatar.webp",
+    "width": 340,
+    "height": 340,
+    "bytes": 12600,
+    "transparent": true,
+    "page": 2,
+    "purpose": "Ảnh mặc định khi thiếu avatar"
+  },
+  {
+    "file": "countdown-shape.svg",
+    "width": 124,
+    "height": 103,
+    "bytes": 4199,
+    "transparent": true,
+    "page": 3,
+    "purpose": "Vé từng đơn vị thời gian"
+  },
+  {
+    "file": "wish-paper.webp",
+    "width": 544,
+    "height": 292,
+    "bytes": 6902,
+    "transparent": true,
+    "page": 3,
+    "purpose": "Giấy viết lời chúc"
+  },
+  {
+    "file": "cat.webp",
+    "width": 330,
+    "height": 207,
+    "bytes": 17902,
+    "transparent": true,
+    "page": 3,
+    "purpose": "Ảnh mèo và cỏ"
+  },
+  {
+    "file": "send-shape.webp",
+    "width": 271,
+    "height": 53,
+    "bytes": 1124,
+    "transparent": true,
+    "page": 3,
+    "purpose": "Nút gửi"
+  },
+  {
+    "file": "date-ornament.svg",
+    "width": 652,
+    "height": 248,
+    "bytes": 103961,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Hoa và đường kẻ trong phần ngày"
+  },
+  {
+    "file": "hero-title.svg",
+    "width": 442,
+    "height": 98,
+    "bytes": 24207,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Tiêu đề gốc"
+  },
+  {
+    "file": "hero-subtitle.svg",
+    "width": 315,
+    "height": 51,
+    "bytes": 27712,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Dòng thư mời"
+  },
+  {
+    "file": "host-title.svg",
+    "width": 348,
+    "height": 53,
+    "bytes": 39035,
+    "transparent": true,
+    "page": 1,
+    "purpose": "Tên chủ nhân gốc"
+  },
+  {
+    "file": "countdown-title.svg",
+    "width": 290,
+    "height": 39,
+    "bytes": 41522,
+    "transparent": true,
+    "page": 3,
+    "purpose": "Tiêu đề đếm ngược"
+  },
+  {
+    "file": "contact-flowers.webp",
+    "width": 810,
+    "height": 1270,
+    "bytes": 19744,
+    "transparent": true,
+    "page": 3,
+    "purpose": "Hoa trang trí trang cuối"
+  }
+]

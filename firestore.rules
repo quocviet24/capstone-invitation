@@ -1,0 +1,121 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/capstone_invitation/defense-2026/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/capstone_invitation/defense-2026/admins/$(request.auth.uid)).data.enabled == true;
+    }
+
+    function validId(id) {
+      return id.matches('^[0-9a-f]{40}$');
+    }
+
+    function publicInvitation(data) {
+      return data.active == true && data.published == true && data.eventId == 'capstone';
+    }
+
+    function canRespond(id) {
+      let invitation = get(/databases/$(database)/documents/capstone_invitation/defense-2026/invitations/$(id)).data;
+      return validId(id) && publicInvitation(invitation);
+    }
+
+    function permitsRsvp() {
+      let event = get(/databases/$(database)/documents/capstone_invitation/defense-2026).data;
+      return event.rsvpClosed == false || request.time.toMillis() < event.rsvpDeadline;
+    }
+
+    function validResponse(id) {
+      let data = request.resource.data;
+      let fields = ['invitationId', 'status', 'wish', 'submittedAt', 'updatedAt'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+        && data.invitationId is string && data.invitationId == id
+        && data.status is string && data.status in ['attending', 'not_attending', 'maybe']
+        && data.wish is string && data.wish.size() <= 1500
+        && data.submittedAt is timestamp && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function validInvitation() {
+      let data = request.resource.data;
+      let fields = ['eventId', 'guestName', 'displayName', 'hasAvatar', 'greetingLine',
+        'invitationMessage', 'schedule', 'closingMessage', 'dressCode', 'rsvpPrompt',
+        'active', 'published', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+        && data.eventId == 'capstone'
+        && data.guestName is string && data.guestName.size() > 0 && data.guestName.size() <= 120
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.hasAvatar is bool
+        && data.greetingLine is string && data.greetingLine.size() <= 120
+        && data.invitationMessage is string && data.invitationMessage.size() > 0 && data.invitationMessage.size() <= 600
+        && data.schedule is list && data.schedule.size() <= 30
+        && data.closingMessage is string && data.closingMessage.size() <= 400
+        && data.dressCode is string && data.dressCode.size() <= 100
+        && data.rsvpPrompt is string && data.rsvpPrompt.size() <= 300
+        && data.active is bool && data.published is bool
+        && data.createdAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function eventFields() {
+      return ['hostName', 'title', 'englishTitle', 'startAt', 'endAt',
+        'timezone', 'room', 'location', 'rsvpDeadline', 'rsvpClosed',
+        'defaultDressCode', 'contact', 'defaultSchedule', 'thanks', 'updatedAt'];
+    }
+
+    function publicEvent(data) {
+      return data.keys().hasOnly(eventFields())
+        && data.contact is map && data.contact.keys().hasOnly(['facebookLabel', 'facebookUrl', 'phone']);
+    }
+
+    function validEvent() {
+      let data = request.resource.data;
+      return data.keys().hasAll(eventFields()) && publicEvent(data)
+        && data.timezone == 'Asia/Ho_Chi_Minh'
+        && data.startAt is int && data.endAt is int && data.endAt > data.startAt
+        && data.rsvpClosed is bool && data.rsvpDeadline is int
+        && data.defaultSchedule is list && data.defaultSchedule.size() <= 30
+        && data.updatedAt == request.time;
+    }
+
+    match /capstone_invitation/defense-2026 {
+      allow get: if admin() || (resource != null && publicEvent(resource.data));
+      allow create, update: if admin() && validEvent();
+
+      match /invitations/{id} {
+        allow get: if admin() || (validId(id) && publicInvitation(resource.data));
+        allow list, delete: if admin();
+        allow create: if admin() && validId(id) && validInvitation() && request.resource.data.createdAt == request.time;
+        allow update: if admin() && validId(id) && validInvitation() && request.resource.data.createdAt == resource.data.createdAt;
+      }
+      match /responses/{id} {
+        allow get: if admin() || canRespond(id);
+        allow list, delete: if admin();
+        allow create: if canRespond(id) && permitsRsvp() && validResponse(id)
+          && request.resource.data.submittedAt == request.time;
+        allow update: if canRespond(id) && permitsRsvp() && validResponse(id)
+          && request.resource.data.submittedAt == resource.data.submittedAt;
+      }
+      match /scheduleTemplates/{id} {
+        allow read, write: if admin();
+      }
+      match /admins/{uid} {
+        allow get: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /capstoneAvatars/{id} {
+        function validAvatar() {
+          let data = request.resource.data;
+          return data.keys().hasOnly(['avatarData'])
+            && data.avatarData is string && data.avatarData.size() <= 109251
+            && (data.avatarData.size() - 23) % 4 == 0
+            && data.avatarData.matches('^data:image/(webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$')
+            && (data.avatarData.size() < 109251 || data.avatarData.matches('.*=$'));
+        }
+        allow get: if admin() || canRespond(id);
+        allow create, update: if admin() && validId(id) && validAvatar()
+          && getAfter(/databases/$(database)/documents/capstone_invitation/defense-2026/invitations/$(id)).data.hasAvatar == true;
+        allow delete: if admin();
+      }
+    }
+  }
+}

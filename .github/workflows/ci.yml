@@ -1,0 +1,45 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_FIREBASE_MODE: production
+          VITE_FIREBASE_PROJECT_ID: talkshow-checkin
+          VITE_FIREBASE_AUTH_DOMAIN: talkshow-checkin.firebaseapp.com
+          VITE_FIREBASE_MESSAGING_SENDER_ID: '1002255017732'
+          VITE_FIREBASE_APP_ID: '1:1002255017732:web:0000000000000000000000'
+          VITE_FIREBASE_API_KEY: 'AIza00000000000000000000000000000000000'
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e
+      - run: npm run test:emulator
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-qa
+          path: |
+            .qa/screens/
+            test-results/
+          include-hidden-files: true
+          if-no-files-found: ignore

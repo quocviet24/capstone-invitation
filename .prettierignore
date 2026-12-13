@@ -1,0 +1,8 @@
+public/assets/
+canva-source/
+.agents/
+.qa/
+playwright-report/
+test-results/
+dist/
+package-lock.json
